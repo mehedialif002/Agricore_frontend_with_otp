@@ -19,10 +19,33 @@ export default function AdminDashboard() {
     setFirstName(localStorage.getItem("first_name") || "");
   }, []);
 
-  function handleLogout() {
+  async function handleLogout() {
+    try {
+      const refreshToken = localStorage.getItem("refresh_token");
+      const accessToken  = localStorage.getItem("access_token");
+
+      console.log("Refresh Token:", refreshToken); // debug
+
+      if (refreshToken) {
+        const res = await fetch("http://127.0.0.1:8000/logout/", {
+          method: "POST",
+          headers: {
+            "Content-Type":  "application/json",
+            "Authorization": `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({ refresh: refreshToken })
+        });
+        const data = await res.json();
+        console.log("Logout response:", data); // debug
+      }
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
+
+    // Token মুছে দাও এবং redirect করো
     localStorage.clear();
     router.push("/login");
-  }
+}
 
   return (
     <div style={{ fontFamily: "Arial", minHeight: "100vh", background: "#f0f0f0" }}>
